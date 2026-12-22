@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'APS Connector',
-    'version': '17.0.1.23.0',
+    'version': '17.0.1.24.0',
     'category': 'Manufacturing',
     'summary': 'Finite capacity scheduling for Odoo manufacturing — connect to APS 4 Manufacturing',
     'author': 'Avalah',
@@ -21,6 +21,8 @@
         'security/ir.model.access.csv',
         'views/aps_sync_config_views.xml',
         'views/mrp_production_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/sale_order_views.xml',
         'views/menu_views.xml',
         'data/aps_sync_config_data.xml',
     ],
