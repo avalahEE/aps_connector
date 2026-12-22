@@ -7,6 +7,11 @@
         <field name="comment">Can configure and manage APS integration settings.</field>
     </record>
 
+    <!-- Switched on for everyone in the Manufacturing settings -->
+    <record id="group_aps_not_before" model="res.groups">
+        <field name="name">Do not produce before (APS)</field>
+    </record>
+
     <!-- Add APS Manager to Manufacturing Manager -->
     <record id="mrp.group_mrp_manager" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_aps_manager'))]"/>

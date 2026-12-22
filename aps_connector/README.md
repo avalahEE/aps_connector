@@ -10,6 +10,8 @@ The APS Connector exposes Odoo manufacturing data to APS 4 Manufacturing for sch
 - Manufacturing Orders (with Sale Order linkage, components, parent/child MO hierarchy). An MO made for a
   sale order is due when the order ships: the scheduled date of its open delivery, or the order's expected
   date before there is one. "On hold for APS" on the MO keeps it and its sub-assemblies out of the plan.
+  With "Do not produce before (APS)" switched on in the Manufacturing settings, a sales order can carry a
+  date before which APS does not start any of its MOs.
 - Operations / Work Orders (with dependencies, resource assignments, date ranges)
 - Work Centers (with calendars, capacity, efficiency, alternative resources)
 - Calendars (week patterns with shift definitions)

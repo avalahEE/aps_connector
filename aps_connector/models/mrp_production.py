@@ -9,5 +9,6 @@ class MrpProduction(models.Model):
         string='On hold for APS',
         copy=False,
         help='APS leaves this manufacturing order and its sub-assemblies out of the plan, '
-             'even when work on it has started',
+             'even when work on it has started. Publishing from APS with "Unplan what this plan '
+             'leaves out" also unplans it here, unless work on it has started.',
     )

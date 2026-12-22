@@ -139,6 +139,19 @@ def ship_dates(env, so_ids):
     return dates
 
 
+def not_before_dates(env, so_ids):
+    """The day before which each sale order's production may not start, for the orders that
+    have one. Empty while the feature is off in the Manufacturing settings, whatever is
+    still filled in on the orders. Returns {sale_order_id: date}."""
+    so_ids = list(so_ids)
+    if not so_ids or not env['sale.order']._aps_not_before_enabled():
+        return {}
+    env.cr.execute("""
+        SELECT id, aps_not_before FROM sale_order WHERE id = ANY(%s) AND aps_not_before IS NOT NULL
+    """, (so_ids,))
+    return dict(env.cr.fetchall())
+
+
 def orders_shipping_changed(cr, company_id, since):
     """Sale orders whose delivery was rescheduled, or the order itself edited, since the
     last sync: their MOs did not change, but their deadline did."""
@@ -179,6 +192,18 @@ class SaleOrder(models.Model):
         ondelete='set null',
         help='The open activity telling the salesperson the plan is later than promised',
     )
+
+    aps_not_before = fields.Date(
+        string='Do not produce before (APS)',
+        copy=False,
+        help='APS does not start any manufacturing order of this sales order, sub-assemblies '
+             'included, before this date. Leave it empty to produce as soon as there is capacity.',
+    )
+
+    @api.model
+    def _aps_not_before_enabled(self):
+        group = self.env.ref('aps_connector.group_aps_not_before', raise_if_not_found=False)
+        return bool(group) and group in self.env.ref('base.group_user').sudo().implied_ids
 
     NOTE_MODES = ('NONE', 'MENTION', 'ACTIVITY')
     LATE_SUMMARY = 'Manufacturing planned later than promised'
