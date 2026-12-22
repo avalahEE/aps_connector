@@ -24,7 +24,7 @@ from datetime import datetime, timedelta
 from odoo import http, fields, SUPERUSER_ID
 from odoo.http import request, Response
 
-from ..models.sale_order import sale_orders_by_mo, ship_dates, orders_shipping_changed
+from ..models.sale_order import sale_orders_by_mo, ship_dates, not_before_dates, orders_shipping_changed
 
 _logger = logging.getLogger(__name__)
 
@@ -1016,7 +1016,10 @@ class ApsApiController(http.Controller):
             so_by_mo = {mo_id: (so['name'], so['customer']) for mo_id, so in so_of_mo.items()}
             # An MO made for a sale order is due when the order ships, not by its own line's
             # sales delay: a 1-day kit on an order shipping in 150 days is not late
-            ship_by_so = ship_dates(request.env(user=SUPERUSER_ID), {so['id'] for so in so_of_mo.values()})
+            su_env = request.env(user=SUPERUSER_ID)
+            so_ids = {so['id'] for so in so_of_mo.values()}
+            ship_by_so = ship_dates(su_env, so_ids)
+            not_before_by_so = not_before_dates(su_env, so_ids)
 
             # Build response
             products = {}
@@ -1042,8 +1045,11 @@ class ApsApiController(http.Controller):
                     sale_order_name, customer_name = so_by_mo[mo['id']]
 
                 due = mo['date_deadline']
+                not_before = None
                 if mo['id'] in so_of_mo:
-                    due = ship_by_so.get(so_of_mo[mo['id']]['id']) or due
+                    so_id = so_of_mo[mo['id']]['id']
+                    due = ship_by_so.get(so_id) or due
+                    not_before = not_before_by_so.get(so_id)
 
                 # Parent MO from stock_move FK
                 parent_mo_external_id = str(mo['parent_mo_id']) if mo['parent_mo_id'] else None
@@ -1090,6 +1096,7 @@ class ApsApiController(http.Controller):
                     'customerName': customer_name,
                     'parentMoExternalId': parent_mo_external_id,
                     'onHold': bool(mo['aps_on_hold']),
+                    'notBefore': not_before.isoformat() if not_before else None,
                     'components': components,
                 })
 

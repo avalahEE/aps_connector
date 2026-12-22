@@ -121,6 +121,8 @@ class MrpProduction(models.Model):
                 continue
             if any(wo.state in ('progress', 'done') for wo in mo.workorder_ids):
                 continue
+            if not any(wo.date_start or wo.date_finished for wo in mo.workorder_ids):
+                continue
             mo.button_unplan()
             cleared += 1
         return cleared
